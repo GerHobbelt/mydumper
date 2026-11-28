@@ -228,6 +228,12 @@ gboolean arguments_callback(const gchar *option_name, const gchar *value, gpoint
       sync_thread_lock_mode = GTID;
       return TRUE;
     }
+    if (!g_ascii_strcasecmp(value, "SNAP_CLONE"))
+    {
+      sync_thread_lock_mode = SNAP_CLONE;
+      return TRUE;
+    }
+
     if (!g_ascii_strcasecmp(value, "NO_LOCK"))
     {
       sync_thread_lock_mode = NO_LOCK;
@@ -335,7 +341,8 @@ static GOptionEntry lock_entries[] = {
     {"tidb-snapshot", 'z', 0, G_OPTION_ARG_STRING, &tidb_snapshot,
         "Snapshot to use for TiDB", NULL},
     {"sync-thread-lock-mode", 0, 0, G_OPTION_ARG_CALLBACK, &arguments_callback,
-        "There are 4 modes that can be use to sync: SAFE_NO_LOCK, FTWRL, LOCK_ALL and GTID. "
+        "There are 5 modes that can be use to sync: SAFE_NO_LOCK, FTWRL, LOCK_ALL, SNAP_CLONE and GTID. "
+        "SNAP_CLONE (Percona Server 5.7+) clones one consistent snapshot into all the threads without locking. "
         "If you don't need a consistent backup, use: NO_LOCK. More info https://mydumper.github.io/mydumper/docs/html/locks.html. "
         "Default: AUTO which uses the best option depending on the database vendor",
         NULL},
@@ -399,7 +406,7 @@ static GOptionEntry chunks_entries[] = {
     {"rows-hard", 0, 0, G_OPTION_ARG_CALLBACK, &arguments_callback,
         "This set the MIN and MAX limit when even if --rows is 0", NULL},
     {"max-split-of-step-in-integer-chunk", 0, 0, G_OPTION_ARG_INT, &max_split_of_step_in_integer_chunk,
-        "Limits the amount of times a step in the integer chunk will be split. Default: 0 which means no limit, it will cut based on the information of the rows in the EXPLAIN", NULL},
+        "Limits the number of times a step in the integer chunk will be split. Default: 0 which means no limit, it will cut based on the information of the rows in the EXPLAIN", NULL},
     {"max-char-size", 0, 0, G_OPTION_ARG_INT, &max_char_size,
         "When the primary key is an string, it will split up to this amount of character. Default: 2", NULL},
     {"max-items-per-string-chunk", 0, 0, G_OPTION_ARG_INT, &max_items_per_string_chunk,
